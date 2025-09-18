@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Memory Match Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Memory Match</h1>
+  <div class="grid" id="grid"></div>
+  <div class="info">
+    <span id="moves">Moves: 0</span>
+    <button id="restart">Restart</button>
+  </div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const movesEl = document.getElementById('moves');
+    const restartBtn = document.getElementById('restart');
+
+    const icons = ["🍎","🍌","🍇","🍑","🍓","🍍","🍉","🥝"];
+    let cards = [], first = null, second = null, moves = 0, lock = false;
+
+    function init() {
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      cards = deck.map((val, i) => ({ id: i, val, flipped: false }));
+      moves = 0;
+      movesEl.textContent = "Moves: 0";
+      render();
+    }
+
+    function render() {
+      grid.innerHTML = '';
+      cards.forEach(card => {
+        const el = document.createElement('div');
+        el.className = 'card' + (card.flipped ? ' flipped' : '');
+        el.textContent = card.flipped ? card.val : '';
+        el.addEventListener('click', () => handleClick(card));
+        grid.appendChild(el);
+      });
+    }
+
+    function handleClick(card) {
+      if (lock || card.flipped) return;
+      card.flipped = true;
+      render();
+
+      if (!first) {
+        first = card;
+      } else {
+        second = card;
+        moves++;
+        movesEl.textContent = `Moves: ${moves}`;
+        lock = true;
+
+        setTimeout(() => {
+          if (first.val !== second.val) {
+            first.flipped = false;
+            second.flipped = false;
+          }
+          first = second = null;
+          lock = false;
+          render();
+          if (cards.every(c => c.flipped)) alert(`You won in ${moves} moves!`);
+        }, 700);
+      }
+    }
+
+    restartBtn.addEventListener('click', init);
+    init();
+  </script>
+</body>
+</html>
